@@ -7,14 +7,19 @@
 **Evaluación Final Transversal — ADY1103 | Duoc UC**  
 **Valentina Paz Astudillo Martínez · Sector 5 · Diciembre 2026**
 
-![AWS](https://img.shields.io/badge/AWS-Cloud-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containers-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-3.2.1-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-11.5.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)
-![CloudWatch](https://img.shields.io/badge/CloudWatch-Observability-FF4F8B?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04_LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+<p align="center">
+  <img src="https://img.shields.io/badge/AWS-232F3E?style=for-the-badge" alt="AWS" />
+  <img src="https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge" alt="Terraform" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge" alt="Docker" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge" alt="Python" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge" alt="Prometheus" />
+  <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge" alt="Grafana" />
+  <img src="https://img.shields.io/badge/CloudWatch-B83280?style=for-the-badge" alt="CloudWatch" />
+  <img src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge" alt="Ubuntu" />
+</p>
 
 | Paneles Grafana | Dashboards | Recursos etiquetados | Prueba SEV-1 |
 |:---:|:---:|:---:|:---:|
