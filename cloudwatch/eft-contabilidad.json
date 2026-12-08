@@ -1,0 +1,21 @@
+{
+  "agent": {
+    "region": "us-east-1",
+    "run_as_user": "root"
+  },
+  "logs": {
+    "force_flush_interval": 5,
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/opt/ady1103/logs/transactions.log",
+            "log_group_name": "/eft/contabilidad/transactions",
+            "log_stream_name": "contabilidad-api",
+            "retention_in_days": 7
+          }
+        ]
+      }
+    }
+  }
+}

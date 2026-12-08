@@ -1,0 +1,24 @@
+global:
+  # Frecuencia de recoleccion de metricas.
+  scrape_interval: 15s
+
+  # Frecuencia de evaluacion de reglas.
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # Metricas transaccionales del simulador Flask.
+  - job_name: flask-api
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api:5000
+
+  # Metricas reales de infraestructura EC2.
+  # Node Exporter se ejecuta en el servidor Ubuntu.
+  # Actualizar la IP privada si se despliega otra EC2.
+  - job_name: node-exporter
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - 172.31.83.137:9100

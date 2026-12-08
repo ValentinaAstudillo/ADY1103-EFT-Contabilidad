@@ -1,0 +1,61 @@
+services:
+
+  # API transaccional instrumentada con Prometheus.
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: eft-api
+    restart: unless-stopped
+    mem_limit: 400m
+    # Restringe el acceso directo a la API al servidor local.
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  # Simula usuarios concurrentes y genera transacciones.
+  load-generator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: eft-load-generator
+    command: ["python", "load_generator.py"]
+    # Comparte la red de la API para utilizar localhost.
+    network_mode: "service:api"
+    depends_on:
+      - api
+    restart: unless-stopped
+    mem_limit: 120m
+
+  # Recoleccion y almacenamiento de metricas.
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: eft-prometheus
+    restart: unless-stopped
+    mem_limit: 300m
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    depends_on:
+      - api
+
+  # Visualizacion centralizada de infraestructura,
+  # negocio y observabilidad financiera.
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: eft-grafana
+    restart: unless-stopped
+    mem_limit: 400m
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+# Volumenes persistentes para metricas y dashboards.
+volumes:
+  prometheus_data:
+  grafana_data:

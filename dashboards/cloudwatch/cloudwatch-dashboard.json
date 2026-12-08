@@ -1,0 +1,88 @@
+{
+  "start": "-PT1H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["EFT/Contabilidad", "HTTP5xxErrors"]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "stat": "Sum",
+        "period": 60,
+        "title": "Errores HTTP 5xx por minuto"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["EFT/Contabilidad", "CriticalTransactionErrors"]
+        ],
+        "view": "timeSeries",
+        "region": "us-east-1",
+        "stat": "Sum",
+        "period": 60,
+        "title": "Errores criticos SEV-1",
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "Umbral critico",
+              "value": 1,
+              "color": "#d62728"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 0,
+      "y": 6,
+      "width": 24,
+      "height": 3,
+      "properties": {
+        "title": "Estado de alarma SEV-1",
+        "alarms": [
+          "arn:aws:cloudwatch:us-east-1:992382711189:alarm:EFT-Contabilidad-SEV1"
+        ]
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 9,
+      "width": 12,
+      "height": 7,
+      "properties": {
+        "query": "SOURCE '/eft/contabilidad/transactions' | fields @timestamp, endpoint, status_code, latency_ms, message | filter status_code >= 500 | sort @timestamp desc | limit 20",
+        "region": "us-east-1",
+        "title": "Ultimos errores de Contabilidad",
+        "view": "table"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 9,
+      "width": 12,
+      "height": 7,
+      "properties": {
+        "query": "SOURCE '/eft/contabilidad/transactions' | stats avg(latency_ms) as LatenciaPromedio, pct(latency_ms,95) as P95 by bin(1m)",
+        "region": "us-east-1",
+        "title": "Latencia promedio y P95 (ms)",
+        "view": "timeSeries"
+      }
+    }
+  ]
+}

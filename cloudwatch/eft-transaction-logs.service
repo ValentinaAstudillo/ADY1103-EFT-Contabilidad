@@ -1,0 +1,22 @@
+[Unit]
+# Servicio encargado de centralizar los logs del simulador.
+Description=EFT Contabilidad - Transaction Logs Forwarder
+
+# Requiere que Docker se encuentre disponible.
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+
+# Transfiere continuamente los nuevos registros
+# del contenedor hacia el sistema de archivos de EC2.
+ExecStart=/bin/sh -c '/usr/bin/docker exec eft-api tail -n 0 -F /app/transactions.log >> /opt/ady1103/logs/transactions.log'
+
+# Recuperacion automatica ante la detencion del servicio.
+Restart=always
+RestartSec=5
+
+[Install]
+# Permite iniciar el servicio automaticamente con Ubuntu.
+WantedBy=multi-user.target

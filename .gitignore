@@ -1,0 +1,33 @@
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Credenciales y secretos
+.aws/
+.env
+.env.*
+*.pem
+*.key
+credentials
+credentials.json
+secrets.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+Thumbs.db
+.DS_Store
