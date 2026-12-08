@@ -1,288 +1,413 @@
-# 🚀 Evaluación Final Transversal (EFT)
-## Consultoría en Monitoreo y Observabilidad Integral
+<div align="center">
+
+# Plataforma Integral de Monitoreo y Observabilidad
+
+### SRE · FinOps · Contabilidad y Finanzas
+
+**Evaluación Final Transversal — ADY1103 | Duoc UC**  
+**Valentina Paz Astudillo Martínez · Sector 5 · Diciembre 2026**
+
+![AWS](https://img.shields.io/badge/AWS-Cloud-232F3E?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Containers-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-3.2.1-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-11.5.2-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![CloudWatch](https://img.shields.io/badge/CloudWatch-Observability-FF4F8B?style=for-the-badge&logo=amazonwebservices&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04_LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+
+| Paneles Grafana | Dashboards | Recursos etiquetados | Prueba SEV-1 |
+|:---:|:---:|:---:|:---:|
+| **25** | **4** | **7** | **Ejecutada** |
+
+[Arquitectura](#arquitectura) · [Dashboards](#dashboards) · [Demostración](#demostracion) · [FinOps](#finops) · [Reproducción](#reproduccion)
+
+</div>
 
 ---
 
-## 📖 Descripción
+## Declaración de uso de inteligencia artificial
 
-En esta Evaluación Final Transversal el estudiante asumirá el rol de Ingeniero de Observabilidad e Infraestructura frente a un incidente crítico
-de Nivel 1. Deberá dar continuidad al caso de estudio de la empresa ficticia desarrollada en las evaluaciones parciales.
-A partir de las conclusiones de un documento Post-Mortem y un script de simulación de errores provistos por el docente, diseñará,
-implementará y defenderá un plan de mejora integral basado en tres dashboards específicos: Infraestructura, Negocio, y Costos y Pérdidas.
-Además, deberá realizar una presentación donde justifique la arquitectura y sus costos.
+Se utilizó ChatGPT (OpenAI) como herramienta de apoyo para orientar la implementación, resolver problemas de configuración, interpretar métricas, revisar la pauta y redactar y organizar la documentación técnica. La ejecución de comandos, configuración de los servicios, simulación y recopilación de evidencias se realizaron por la estudiante en AWS Academy.
 
-Como punto de partida, se entregará un informe **Post-Mortem**  (Documentos PostMortem.pdf) junto con un simulador capaz de reproducir el comportamiento del sistema afectado.
+Ejemplos de prompts utilizados: «DAME EL MAIN PARA OPIAR Y PEGAR», «PUEDE SER UNA TABLA MAS ORDENADA DAME UN COMANDO», «exportemos los dash como se hace ?» y «igual hay que hacer un readme para que se vea bonito». Se utilizaron además consultas sobre Prometheus, Grafana, CloudWatch, SNS, Terraform y FinOps durante el desarrollo.
 
-El simulador integra en un único entorno:
+## 01 · Descripción del proyecto
 
-- API transaccional instrumentada.
-- Generador de carga concurrente.
-- Métricas técnicas y de negocio.
-- Logs estructurados.
-- Observabilidad financiera (FinOps).
-- Simulación controlada de incidentes.
-- Estados dinámicos de salud del sistema.
+Solución de observabilidad para el módulo de auditoría de facturas de una empresa ficticia de software contable. Integra monitoreo de infraestructura, rendimiento de aplicación, operaciones de negocio, registros transaccionales, alertamiento y análisis financiero en una plataforma basada en AWS y herramientas open source.
 
-A partir de estos insumos, deberás diseñar, implementar y fundamentar una plataforma integral de observabilidad que permita detectar oportunamente incidentes, reducir los tiempos de diagnóstico (MTTD/MTTR) y minimizar el impacto económico sobre el negocio.
+El propósito es transformar la telemetría técnica en información útil para detectar incidentes críticos, orientar la recuperación del servicio y apoyar decisiones gerenciales durante períodos sensibles, como el cierre de mes fiscal.
 
----
+## 02 · Incidente y objetivos
 
-# 🎯 Objetivos de la Evaluación
+El [Post-Mortem del docente](Documentos%20PostMortem.pdf) describe el colapso del servicio de validación y cuadratura de facturas durante un cierre fiscal. La ausencia de monitoreo preventivo dificultó detectar la saturación de CPU, los timeouts y los documentos parcialmente procesados, afectando la conciliación bancaria, los pagos a proveedores y el cumplimiento tributario.
 
-Al finalizar esta actividad serás capaz de:
+| Impacto del incidente original | Valor |
+|---|---:|
+| Tiempo de indisponibilidad | 95 minutos |
+| Pérdida por minuto | USD 700 |
+| Pérdida económica total | **USD 66.500** |
+| Referencia de éxito de ingesta XML | 99,95 % |
+| Saturación de CPU reportada | 100 % sostenido |
 
-- Diseñar una arquitectura completa de observabilidad.
-- Implementar monitoreo mediante Prometheus y Grafana.
-- Analizar métricas técnicas, de negocio y financieras.
-- Correlacionar métricas con logs estructurados.
-- Configurar observabilidad híbrida utilizando herramientas Open Source y AWS.
-- Construir dashboards orientados a operaciones, negocio y FinOps.
-- Configurar mecanismos de alertamiento.
-- Fundamentar técnicamente una propuesta de mejora basada en principios SRE.
+### Objetivos
 
----
+- Detectar degradación y errores críticos mediante métricas y alertas.
+- Correlacionar infraestructura, rendimiento, operaciones contables y costos.
+- Centralizar logs estructurados para facilitar el diagnóstico de incidentes.
+- Visualizar el flujo transaccional y el impacto económico potencial.
+- Justificar la inversión en observabilidad y proponer mejoras de continuidad operativa.
 
-## 📑 Contenido
+## 03 · SLA, SLO, SLI y umbrales
 
-- [Prerrequisitos](#-prerrequisitos)
-- [Configuración del Entorno](#️-configuración-del-entorno)
-- [Arquitectura del simulador](#arquitectura-del-simulador)
-- [Ejecución del Laboratorio](#ejecución-del-laboratorio)
-- [Flujo Recomendado del Laboratorio](#-flujo-recomendado-del-laboratorio)
-- [Telemetría Disponible](#-telemetría-disponible)
-- [Estructura Esperada del Repositorio](#-estructura-esperada-del-repositorio)
-- [Limpieza del Entorno AWS](#-limpieza-del-entorno-aws)
+El 99,95 % de éxito en la ingesta de XML es la referencia de servicio del caso. Se propone utilizarla como SLO de producción; el simulador no acredita el cumplimiento de ese objetivo. Los umbrales de demostración permiten distinguir su comportamiento normal, degradado y crítico.
 
----
-# 📋 Prerrequisitos
+| Concepto | Aplicación |
+|---|---|
+| SLA | Compromiso de servicio con clientes corporativos y exposición a penalizaciones. |
+| SLO | Objetivo propuesto: al menos 99,95 % de éxito en la recepción documental en producción. |
+| SLI | Proporción de operaciones exitosas, latencia P95, tasa HTTP 5xx y volumen transaccional. |
+| Presupuesto de error | 0,05 % de operaciones fallidas respecto del objetivo de éxito. |
 
-Antes de comenzar, verifica que dispones de:
+| Indicador | Normal | Advertencia | Crítico |
+|---|---:|---:|---:|
+| Latencia P95 | < 800 ms | 800–2.999 ms | ≥ 3.000 ms |
+| Tasa HTTP 5xx | < 20 % | 20–49,99 % | ≥ 50 % |
+| Pool de conexiones simulado | < 70 % | 70–89,99 % | ≥ 90 % |
+| Kafka lag simulado | < 10 | 10–49 | ≥ 50 |
+| Éxito de negocio (laboratorio) | ≥ 65 % | 40–64,99 % | < 40 % |
+| Error crítico CloudWatch | 0 | — | ≥ 1 por 60 s |
 
-| Requisito | Versión |
-|-----------|----------|
-| Sistema Operativo | Linux (Ubuntu o Debian recomendado) |
-| Python | 3.10 o superior |
-| AWS CLI | Última versión estable |
-| Git | Última versión estable |
-| Cuenta AWS Academy Learner Lab | Activa |
+Los umbrales de latencia y errores distinguen las condiciones de falla del simulador. Los límites de saturación y cola anticipan presión sobre dependencias. El umbral de éxito del laboratorio **no reemplaza el SLO de producción**: la carga sintética incorpora errores incluso durante la operación normal. En producción se recomienda alertamiento adicional por consumo del presupuesto de error, saturación real y ausencia de telemetría.
 
-> 💡 **Instancia recomendada:** Para ejecutar cómodamente todo el laboratorio (API, Prometheus, Grafana y demás componentes) se recomienda utilizar una instancia **EC2 t2.small**.
+<a id="arquitectura"></a>
+## 04 · Arquitectura tecnológica
 
-> ⚠️ **Importante:** Configura previamente las reglas del **Security Group (Firewall)** necesarias para acceder a los servicios que desplegarás durante el laboratorio (por ejemplo SSH, Grafana, Prometheus o cualquier otro puerto requerido).
-
----
-
-## ☁️ Requisitos AWS
-
-La instancia EC2 debe contar con un **IAM Role (LabRole)** con permisos para publicar métricas en CloudWatch.
-
-> ⚠️ Sin este rol, las métricas no serán visibles en AWS.
-
----
-
-## 🔐 Verificación de credenciales
-
-```bash
-aws sts get-caller-identity
+```mermaid
+flowchart TB
+    U[Generador de carga] -->|HTTP| API[API Flask instrumentada]
+    subgraph EC2[Amazon EC2 · Ubuntu · Docker Compose]
+        U
+        API
+        NE[Node Exporter del host]
+        P[Prometheus]
+        G[Grafana]
+        F[Forwarder systemd]
+        A[CloudWatch Agent]
+        API -->|/metrics| P
+        NE -->|CPU RAM disco| P
+        P --> G
+        API -->|transactions.log| F
+        F -->|Archivo local| A
+    end
+    subgraph AWS[Servicios administrados AWS]
+        L[CloudWatch Logs]
+        M[Metric Filters]
+        C[Metricas personalizadas]
+        D[Dashboard CloudWatch]
+        AL[Alarma SEV-1]
+        S[Amazon SNS]
+        FIN[Metricas FinOps sinteticas]
+        L --> M --> C --> AL --> S
+        L --> D
+        C --> D
+    end
+    A --> L
+    API -->|PutMetricData via IAM| FIN
+    FIN --> G
+    S --> E[Correo de soporte]
+    T[Terraform] -.-> EC2
 ```
 
----
+| Componente | Función |
+|---|---|
+| Terraform | Aprovisionamiento de EC2 y Security Group; configuración de almacenamiento y etiquetas. |
+| Amazon EC2 | Servidor t2.small con Ubuntu 22.04 y EBS gp3 cifrado de 20 GB. |
+| Docker Compose | Orquestación de API, generador de carga, Prometheus y Grafana. |
+| Node Exporter | Métricas reales de CPU, memoria y disco del host. |
+| Prometheus | Recolección cada 15 s y retención de métricas de 7 días. |
+| Grafana | Visualización técnica, operativa y financiera. |
+| CloudWatch Agent / Logs | Centralización de registros JSON; retención configurada de 7 días. |
+| CloudWatch / SNS | Métricas derivadas de logs, alarmas y notificaciones automáticas. |
 
-# ⚙️ Configuración del Entorno
+**Decisiones de diseño:** infraestructura compacta para laboratorio, almacenamiento persistente de Prometheus y Grafana, API accesible localmente, acceso a Grafana y SSH restringido al administrador, rol IAM con credenciales temporales e IMDSv2 obligatorio. El límite de saltos IMDS se configuró en 2 para permitir acceso desde Docker al rol de la instancia. No se incorporaron claves AWS estáticas al código.
 
-## 1️⃣ Clonar el repositorio
+## 05 · Monitoreo y consultas PromQL
 
-```bash
-git clone https://github.com/Fco-Quiroga/ADY1103-Monitoreo-Observabilidad.git
+Prometheus obtiene métricas desde la API Flask y Node Exporter. Se combinan métricas reales del host con indicadores simulados de aplicación, como conexiones a base de datos y lag de Kafka.
 
-cd ADY1103-Monitoreo-Observabilidad/09_EFT-Consultoria_Integral
+**Latencia P95 — detección de degradación del servicio**
+
+```promql
+histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
 ```
 
----
+**Tasa de errores HTTP 5xx — detección de fallos de servidor**
 
-## 2️⃣ Crear entorno virtual
-
-```bash
-python3 -m venv venv
-
-source venv/bin/activate
+```promql
+100 * sum(rate(http_requests_total{status_code=~"5.."}[1m]))
+/ sum(rate(http_requests_total[1m]))
 ```
 
----
+**Utilización real de CPU — detección de saturación del host**
 
-## 3️⃣ Instalar dependencias
-
-```bash
-pip install --upgrade pip
-
-pip install -r requirements.txt
+```promql
+100 * (1 - avg(rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[1m])))
 ```
 
----
+**Utilización real de memoria**
 
-# Arquitectura del Simulador
-
-La siguiente arquitectura representa la solución de observabilidad que deberás implementar durante el laboratorio.
-
-[![](https://mermaid.ink/img/pako:eNqVV91u4jgUfhUro9G0ElB-S5uZrUQhnbIqBZV0Ku2wipzYAauOnY0dBmY60r7K7t1e7NU-Qt9kn2SPEwil0NGWG4h9zufjc77vnPDNCiShlm1NExzPkNubCASft2-RozTjUqEplz7mVOUbAcdK9WiIcMxQyDi339Ba2AppSelE3lP7TbVx6tPW6rH8hRE9s-vxohRILhPYrlafIUlfrZFOwhY9LZCaDVxttl-BRLCY0mQFFobUp5uwaKtx2nhNWFxiUkCFDVotoEL_JKhWXwGFv6hNUIHf2CCFfuNVSExomgjM13AN2gpbBdwJrTcx_jFcDqhSPy_4RypogolMujiZYvR5YhUriFCUrx6YXHjTbEPLpBIvDyfWrzmS-Xy6Bb9bleKEAWE-sUSnGWMm4uAy41BXiiBNEgrRK-Nq27aBzBGoIDthgQNcgo84FtQE5QgSS7i8yoLKN7dCGDufamB3LvXjPwKMOBo9_iFYIE0QbsKmhhhgVK6tzs-5sgG46F8PR2Pv3L0GmL5Y0iBgBuqCiWGsnqL0IAfrW4AKXr5EL42iZWfUNxe4gAreI_NwK1jIAkwgrTiOd3JJWEIDzaRA7vlmdfMLlNnFMTZ52CTlwJUE0gy8iJiKJBJsTvnhxqlz615CEEcQ7hFO9exZ8OYzuhl2nfF4bRUnMqBK7THsDq8v-jeDtWEgRciSaI9hb3h37fYHjrFULEo51tQj8ovQLKJ77MeO08tsKSVeyISM9x2_NxOjLFocMWCYRP1MJHJjORi6wxuAHkhgL3ITLBSG8koQUn7CWlY7dHAvb5yOicrwGJ3j4H6ayFSQDS1yhUSPf-kEqqqACKhzN34JdrskqFw-y4PbqcO-rVXm921tZcXhho4ZNVAkSUY3xDGagz6xzyn6LaWIU4pAJVGWkpx0ODIC3S0gKlfKZw8dYOUcQ8of_wbuZlJ6eDkMU8ws0K1EvqyVAV3lz5SpSGZeSawyQSuazBlUbUsunasrb-C4N_2uoe4HwuZI6SWnP73TdKHLmLOpsOGyoX6PYkwIE1MbteLFe1CKWLVIVG9VYeXd2b-__4lmWsdeQiFFSitPS435Bz852tnzSArNEDjkKQoaIKqw8lPFBGjH0znRjNFzpMJmLnkaUS9V5JkF8T2AFXkv8GIpuWeg5rSwuMfhPTZGChASzxAz9jieFgagm5WPp2cJxU9iNFtqqTSNPKVBl1sbRXCAbbL44QjSeraP0vsqOfRNobDPOCMwQaEqw1THKXSpJepB4kDYaquEV8OP3kX_yvl8NLE6STBjc2k0fSWnNujraRIrXE6hQZg44KVhSzMDzxkdHGwGBbp03ZHxP4oyZsGRh4fP_bp3HmjVuMEX6nKZkjusgxm4ncN8Ba6svGCA71wYhHZDOTZthCrkLFZMPTAzK7vAak6IfEKCGBC0EYgKjYZjd2Jl6jBd4McWq37wY6NVZ_jfoa0m6Co4Mzv34647QG63GZH7rY3m94dQ6HgGKxgVAs9tsyZSNBl4dWBf8cNTZT8BdRaxVCwfzXCRbbLlVk8cc1DjI-jDmia51c7RwDeFfh4Pr5FeeEA0GPUPBTe3EpD3sjwHPvTPRgXo7eU88wjWeF2VjF5WCd6tGbFsnaS0ZIFUI2werW8GdGLpGTXj0IafhIY45XpiTcR3cIux-EXKaO0J-p7OLDvEXMFTGsNJtMcwqC4qVuEVi9CkCyNKW3ar1jrOUCz7m7Ww7FqjWTlutU_ap7Vm87jVbLdL1tKy2_UKvBket2r1-gns1OvfS9bX7Nxqpd1q1xsnp412-_i02q6XLEoYDIxB_p8h--vw_T-8qesv?type=png)](https://mermaid.live/edit#pako:eNqVV11u4zYQvgqhxWITwHb8pzjRbgM4trNxEcdG7GyArguBEimbCEWqIuW1d7NAr9K-9aFPPUJu0pN0KMlyHDuLRi-xyJmPw5nvm1G-Wb4k1HKsWYyjOZp0pwLB8_Yt6inNuFRoxqWHOVXZhs-xUl0aIBwxFDDOnTe0FtgBLSkdy3vqvKk2Tj1q56_lL4zouVOPliVfchnDdrX6DEl6ao10Etj0tEBqNnC12XoFEsFiRuMcLAioRzdhUbtx2nhNWFxiUkAFDVotoALvxK9WXwGFv6hNUL7X2CAFXuNVSExoGgvM13ANagd2AXdC602MfwyXAarEywr-kQoaYyLjDo5nGH2eWsUKIhRlqwcmF-4s3dAyrkSrw6n1a4Zknk-34HerEhwzIMwnFuskZcxUHFymHOpI4SdxTCF6ZVwdxzGQGQIVZCcscIBL8BHHgpqgeoJEEi6v0qCyza0Qxr1PNbA7l_rxHwFGHI0e_xDMlyaIScxmhhhgVK7l52dc2QBc9K-Ho7F7PrkGmL5YUd9nBuqCiWGknqJ0IQfrW4AKXr5ENwnDVXvUNxe4gAreI_NyK1jAfEwgrTiKdnJJWEx9zaRAk_PN6uYXKLODI2zysEnKwUQSSDPwImQqlEiwBeWHG6f27eQSgjiCcI9woufPgjfP6GbY6Y3Ha6solj5Vao9hZ3h90b8ZrA19KQIWh3sMu8O760l_0DOWioUJx5q6RH4RmoV0j_241-umtpQSN2BCRvuO35uJURotDhkwTKJ-KhK5sRwMJ8MbgB5IYC-axFgoDOWVIKTshLWsdugwubzptU1UhsfoHPv3s1gmgmxokSkkfPxLx1BVBURA7bvxS7DbJUHl8lkW3E4d9m3lmd-3tZWVHjd0TKmBQklSuiGO0QL0iT1O0W8JRZxSBCoJ05RkpMOhEehuAVG5Uj57aAMrFxhS_vg3cDeV0sPLYZhipoFuJfJlrQxonj9TpiKZWSWxSgWtaLxgULUtubSvrtxBb3LT7xjqfiBsgZRecfrTO02Xuow5mwkHLhvo9yjChDAxc5AdLd-DUkTeIlHdrsLKu7N_f_8TzbWO3JhCipRWrpYa8w9efLSz55IEmiFwyFUUNEBUYeUlignQjqszohmj50iFzULyJKRuosgzC-K5ACuyXuBGUnLXQC1oYXGPg3tsjBQgxK4hZuRyPCsMQDe5j6vnMcVPYjRbaqU0DV2lQZdbG0VwgG2y-OEI0nq2j9L7Kjn0TKGwxzgjMEGhKsNERwl0qRXqQuJA2GqrhFfDj-5F_6r3-WhqtWN_zhbSaPpKzhzQ19MkVricQYMwccBHw5ZmBm5vdHCwGRTocjIZGf-jMGUWHHl4-Nyvc-eCVo0b_EEdLhNyh7U_B7dzmK_AldwLBvjOhUFoN5Rj00aoQr1lztQDM7PSC-RzQmQTEsSAoI1AVGg0HE-mVqoO0wV-bJH3gx8b5Z3hf4eWT9A8ODM79-OuO0BmtxmR-62N5veHUOh4DisYFQLPbNMmUjQZ-HRgX_HDU2U_Ae0tI6lYNprhIttky6yeOGagxkfQhzVNMqudo4FvCv08Hl4jvXSBaDDqHwpubiUg62VZDjzon40K0NvNeOYSrPG6Kim9rBJ8WzNiOTpOaMkCqYbYvFrfDOjU0nNqxqEDPwkNcML11JqK7-AWYfGLlOHaE_Q9m1tOgLmCtySCk2iXYVBdWKzCJxahcQdGlLYcu2bbKYrlfLOWllNrNCvHduukdVprNo_tZqtVslaW06pX4Mvw2K7V6yewU69_L1lf03OrlZbdqjdOThut1vFptVUvWZQwGBiD7H-GdPbPrO__AZSb7Ak)
-
----
-
-# Ejecución del Laboratorio
-
-## Iniciar la API
-
-```bash
-python3 app.py
+```promql
+100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"}
+/ node_memory_MemTotal_bytes{job="node-exporter"})
 ```
 
----
+**Éxito de operaciones contables**
 
-## 💰 Ingesta de métricas de FinOps
-
-Para simular el historial de facturación en AWS CloudWatch, ejecuta el siguiente comando.
-
-```bash
-curl -X POST -H "Content-Type: application/json" -d '{"sector": "3"}' http://localhost:5000/seed_finops
+```promql
+100 * sum(rate(business_transactions_total{tx_type="auditoria_factura",state="success"}[1m]))
+/ sum(rate(business_transactions_total{tx_type="auditoria_factura"}[1m]))
 ```
 
-⚠️ **Parámetro "sector" (Opciones de Rubro)**
+Las agregaciones permiten analizar el comportamiento global del servicio. La tasa se interpreta cuando existe tráfico; la ausencia de muestras no equivale a cero errores. El P95 es una estimación obtenida desde los buckets del histograma.
 
-El payload JSON requiere que definas el modelo de negocio de la empresa simulada. Cada rubro utiliza una arquitectura distinta, lo que genera diferentes servicios en AWS.
+<a id="dashboards"></a>
+## 06 · Dashboards
 
-Puedes cambiar el valor del 1 al 5 según el escenario que quieras evaluar:
+### 01 — Infraestructura y SRE
 
-| Sector | Rubro        | Servicios simulados                 |
-| ------ | ------------ | ----------------------------------- |
-| 1      | Banco        | Amazon RDS, AWS KMS, CloudWatch     |
-| 2      | Clínica      | Amazon S3, Amazon EC2, CloudWatch   |
-| 3      | Fintech      | Amazon EC2, ElastiCache, CloudWatch |
-| 4      | Ecommerce    | CloudFront, DynamoDB, CloudWatch    |
-| 5      | Contabilidad | Lambda, Amazon RDS, CloudWatch      |
+**9 paneles · Audiencia técnica**
 
-> ⚠️ El proceso dura aproximadamente 1–2 minutos. Al finalizar verás:  
-> `[✓] Carga completada`
+Solicitudes por segundo, latencia P95, errores HTTP 5xx, pool de conexiones, Kafka lag, estado de salud, CPU, RAM y disco. Facilita distinguir una falla simulada de aplicación de la saturación real del host.
 
----
+[Descargar configuración JSON](dashboards/grafana/01%20Infraestructura%20SRE.json)
 
-## Iniciar el Generador de Carga
+### 02 — Operaciones de Negocio
 
-```bash
-python3 load_generator.py
+**8 paneles · Audiencia operativa y gerencial**
+
+Volumen transaccional, operaciones exitosas y fallidas, porcentaje de éxito, evolución de operaciones por minuto, distribución de resultados, operaciones de auditoría exitosas e importe de IVA observado.
+
+[Descargar configuración JSON](dashboards/grafana/02%20Negocio%20Contabilidad.json)
+
+**Alcance:** el contador de operaciones no equivale necesariamente a facturas únicas; `TaxAmount` es un gauge del último importe exitoso observado, no la suma de IVA en tránsito. El simulador registra identificadores de transacción y folio, pero no demuestra por sí solo trazabilidad completa de un mismo documento a través de todas las etapas. Para producción se propone un identificador persistente, deduplicación y consolidación por estado documental.
+
+### 03 — FinOps y pérdidas económicas
+
+**8 paneles · Audiencia gerencial**
+
+Costos sintéticos totales, por servicio, región y ambiente; distribución y evolución de costos, anomalías en CloudWatch Development y estimación de pérdidas asociadas al estado crítico del sistema.
+
+[Descargar configuración JSON](dashboards/grafana/03%20Finops%20Contabilidad.json)
+
+### 04 — CloudWatch Observabilidad
+
+Dashboard nativo que centraliza errores HTTP 5xx, errores críticos SEV-1, estado de alarma, registros recientes de fallas y evolución de latencia.
+
+[Descargar configuración JSON](dashboards/cloudwatch/cloudwatch-dashboard.json)
+
+## 07 · Logs, trazabilidad y alertamiento
+
+La API genera logs estructurados con identificadores, endpoint, estado HTTP, latencia y datos de negocio. Un servicio systemd transfiere nuevos registros a un archivo del host; CloudWatch Agent los envía al grupo `/eft/contabilidad/transactions`.
+
+```mermaid
+flowchart LR
+    A[Log JSON] --> B[Forwarder y Agent]
+    B --> C[CloudWatch Logs]
+    C --> D[Metric Filter SEV-1]
+    D --> E[CriticalTransactionErrors]
+    E --> F[Alarma ALARM]
+    F --> G[Amazon SNS]
+    G --> H[Correo de soporte]
 ```
 
-## Verificar funcionamiento
+| Configuración | Valor |
+|---|---|
+| Namespace | `EFT/Contabilidad` |
+| Métrica general | `HTTP5xxErrors` |
+| Métrica crítica | `CriticalTransactionErrors` |
+| Condición crítica | HTTP 500–599 y latencia ≥ 3.000 ms |
+| Estadística | Sum |
+| Período de evaluación | 60 segundos |
+| Umbral de alarma | ≥ 1 evento crítico |
+| Alarma | `EFT-Contabilidad-SEV1` |
+| Tema SNS | `EFT-Contabilidad-Alertas` |
 
-La API expone todas las métricas Prometheus mediante:
-```bash
-curl http://localhost:5000/metrics
-```
-
----
-
-## 🔥 Simulación del Incidente
-
-El endpoint:
-
-```bash
-curl -X POST http://localhost:5000/simulate_downtime
-```
-
-Funciona como un interruptor (**toggle**). Cada vez que es ejecutado alterna entre:
-
-- Sistema operativo normal.
-- Incidente crítico SEV-1.
-
----
-
-# 🚦 Flujo Recomendado del Laboratorio
-
-Se recomienda seguir el siguiente orden de trabajo:
-
-1. Levantar la API.
-2. Gatillar el envío de métricas de FinOps.
-3. Levantar el Generador de Carga.
-4. Simular el incidente SEV-1.
-
-> ℹ️ Se recomienda tener un terminal para cada código a ejecutar.
-
----
-
-## ⏳ Acumulación de Métricas para las Evidencias
-
-> ⚠️ Importante: Una vez iniciado el simulador, debes dejarlo ejecutándose durante un período suficiente para que Prometheus pueda recopilar datos históricos y Grafana disponga de información representativa para visualizar.
-
-# 📊 Telemetría Disponible
-
-| Categoría       | Métricas                                                                |
-| --------------- | ----------------------------------------------------------------------- |
-| HTTP            | http_requests_total, http_request_duration_seconds                      |
-| Negocio         | business_transactions_total, business_volume_usd_total                  |
-| Infraestructura | db_connection_pool_active, kafka_consumer_group_lag, api_active_threads |
-| Estado          | api_system_state                                                        |
-| Contexto        | api_business_context                                                    |
-
-
----
-
-## 📝 Logs
-
-El simulador genera el archivo:
+Filtro de error crítico:
 
 ```text
-transactions.log
+{ $.latency_ms >= 3000 && $.status_code >= 500 && $.status_code < 600 }
 ```
 
----
+La simulación activó la alarma y generó una notificación automática por correo. La recuperación fue manual mediante el simulador; la alarma está configurada para notificar el estado ALARM, no para enviar correos de recuperación. El monitoreo facilita la intervención del equipo, pero no evita ni repara automáticamente el incidente.
 
-# 📂 Estructura Esperada del Repositorio
+El forwarder transmite registros nuevos sin garantizar recuperación de logs históricos o perdidos durante una interrupción. Para producción se recomienda rotación local, transporte durable y alarma por ausencia de datos.
+
+<a id="demostracion"></a>
+## 08 · Demostración del incidente SEV-1
+
+| Evidencia audiovisual | Descripción | Acceso |
+|---|---|---|
+| Activación | Transición desde condiciones normales a estado crítico. | [Ver video 01](evidencias/01%20Activacion%20Incidente.mp4) |
+| Recuperación | Transición desde estado crítico a recuperación operativa. | [Ver video 02](evidencias/02%20Recuperacion%20Incidente.mp4) |
+
+Los videos fueron publicados mediante Git LFS para conservar su calidad. GitHub puede requerir descargarlos para reproducirlos. Se recomienda descargarlos antes de la defensa, que se realizará sin consola AWS en vivo.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Operacion
+    Operacion --> Critico: Activacion del simulador
+    Critico --> Alerta: Evento critico detectado
+    Alerta --> Recuperacion: Desactivacion manual
+    Recuperacion --> Operacion: Retorno a condiciones habituales
+```
+
+En la prueba se observaron cambios de latencia, errores y estado de salud, afectación de operaciones de negocio y acumulación de pérdidas estimadas. No se afirma que la simulación reproduzca la saturación de CPU real del Post-Mortem ni que se haya medido una reducción específica de MTTD o MTTR.
+
+<!-- Incorporar aquí capturas reales revisadas: targets UP, dashboards, log JSON, filtros, métrica, alarma ALARM, correo SNS y recuperación. No publicar credenciales ni datos personales. -->
+
+<a id="finops"></a>
+## 09 · Estrategia FinOps
+
+Se aplicó una taxonomía común a los siete recursos del proyecto: EC2, Security Group, EBS, SNS, alarma, grupo de logs y dashboard CloudWatch.
+
+| Etiqueta | Valor |
+|---|---|
+| `Project` | ADY1103-EFT |
+| `Environment` | Lab |
+| `Purpose` | Observability |
+| `Department` | Contabilidad |
+| `CostCenter` | Sector5 |
+| `ManagedBy` | Terraform / AWS-CLI |
+
+El etiquetado facilita inventario y atribución financiera. La activación de etiquetas de asignación de costos en Billing no fue verificada.
+
+La fuente FinOps de Grafana utiliza métricas **sintéticas** del simulador (`EFT/FinOpsLab/Billing`, `HourlyEstimatedCharge`) desglosadas por servicio, región y ambiente. No representa la facturación real de AWS ni permite afirmar que se desplegaron RDS o Lambda en esta arquitectura.
+
+### Costos del entorno
+
+La consulta de Cost Explorer mediante AWS CLI para el período 1–7 de diciembre de 2026 (fin exclusivo: 8 de diciembre) devolvió valores prácticamente nulos y provisionales (`Estimated: True`). Por lo tanto, se propone un modelo comercial mensual independiente de créditos educativos.
+
+| Componente | Supuesto mensual | USD estimados |
+|---|---|---:|
+| EC2 t2.small | 730 horas × 0,023 | 16,79 |
+| EBS gp3 | 20 GB × 0,08 | 1,60 |
+| IPv4 pública | 730 horas × 0,005 | 3,65 |
+| Métricas personalizadas | 14 series × 0,30 | 4,20 |
+| Ingesta de logs | 5 GB × 0,50 | 2,50 |
+| Alarma estándar | 1 | 0,10 |
+| Dashboard CloudWatch | 1 | 3,00 |
+| Consultas GetMetricData | 100.000 métricas solicitadas | 1,00 |
+| SNS | Reserva de planificación | 0,01 |
+| Licencias open source | Prometheus, Grafana y Node Exporter | 0,00 |
+| **Subtotal ilustrativo** | | **32,85** |
+| **Presupuesto mensual propuesto** | Incluye margen para otros cargos | **40,00** |
+
+Modelo referencial para us-east-1, no cotización ni factura. Los volúmenes de logs, consultas y notificaciones son supuestos; las tarifas deben contrastarse con las páginas oficiales antes de una contratación. No incluye un cálculo exhaustivo de almacenamiento de logs, Logs Insights, transferencia ni otros cargos variables. El presupuesto de USD 40 no es un límite de facturación ni un AWS Budget creado.
+
+### Relación costo-beneficio
+
+| Concepto | Valor |
+|---|---:|
+| Pérdida histórica del incidente | USD 66.500 |
+| Presupuesto mensual propuesto | USD 40 |
+| Presupuesto anual | USD 480 |
+| Tiempo de pérdida equivalente al presupuesto anual | 41,14 segundos |
+
+```mermaid
+flowchart LR
+    A[Incidente original: 95 min] --> B[Perdida USD 66.500]
+    C[Escenario propuesto: 5 min] --> D[Perdida USD 3.500]
+    B --> E[Perdida potencial evitada: USD 63.000]
+    D --> E
+```
+
+Si un incidente equivalente se resolviera en 5 minutos en vez de 95, el impacto potencial se reduciría en USD 63.000 (94,74 %). Descontando USD 480 de presupuesto anual, el beneficio hipotético sería USD 62.520. Este escenario supone un incidente equivalente al año, pérdida lineal y capacidad efectiva de respuesta; no es una reducción observada en la prueba.
+
+El panel de pérdidas utiliza un cálculo aproximado sobre muestras del estado crítico:
+
+```promql
+175 * sum_over_time(api_system_state{api_system_state="down"}[1h])
+```
+
+Cada muestra de 15 segundos equivale a USD 175 según la tasa del Post-Mortem. La ventana móvil de una hora puede incluir incidentes anteriores y no contabiliza muestras ausentes. No corresponde a una pérdida financiera real.
+
+**Optimización propuesta:** retención acotada, revisión de consultas y cardinalidad, ajuste de frecuencia de actualización, control de anomalías, presupuestos de AWS y atribución por centro de costos. Las alertas de presupuesto son una recomendación futura, no un recurso cuya implementación se haya demostrado.
+
+## 10 · Estructura del repositorio
 
 ```text
-📁 tu-repo-observabilidad-eft/
-│
-├── 📄 README.md
-│
-├── 📁 app/
-│   ├── 📄 app.py
-│   └── 📄 requirements.txt
-│
-├── 📁 infraestructura/
-│   └── 📄 docker-compose.yml
-│
-├── 📁 prometheus/
-│   ├── 📄 prometheus.yml
-│   └── 📄 consultas_promql.txt
-│
-├── 📁 cloudwatch/
-│   └── 📄 amazon-cloudwatch-agent.json
-│
-└── 📁 evidencias/
-    │
-    ├── 📁 dashboards_dinamicos/
-    │   ├── 🎥 infraestructura.gif
-    │   ├── 🎥 negocio.gif
-    │   └── 🎥 costos_finops.gif
-    │
-    └── 📁 alarmas_sns/
-        └── 🖼️ alerta_correo.png
+ADY1103-EFT-Contabilidad/
+├── cloudwatch/
+│   ├── eft-contabilidad.json
+│   └── eft-transaction-logs.service
+├── dashboards/
+│   ├── cloudwatch/
+│   └── grafana/
+├── docker/
+│   └── Dockerfile
+├── evidencias/
+│   ├── 01 Activacion Incidente.mp4
+│   └── 02 Recuperacion Incidente.mp4
+├── prometheus/
+│   └── prometheus.yml
+├── scripts/
+│   └── setup-cloudwatch.ps1
+├── terraform/
+│   ├── main.tf
+│   ├── outputs.tf
+│   ├── variables.tf
+│   └── .terraform.lock.hcl
+├── .gitattributes
+├── .gitignore
+├── app.py
+├── docker-compose.yml
+├── load_generator.py
+├── requirements.txt
+├── Documentos PostMortem.pdf
+└── README.md
 ```
+
+<a id="reproduccion"></a>
+## 11 · Reproducción de la solución
+
+Configuraciones de referencia para un entorno autorizado AWS Academy. La copia local fue adaptada a las rutas del repositorio y no se verificó un redespliegue integral desde cero.
+
+1. Clonar el repositorio con Git y Git LFS. Configurar credenciales temporales de AWS fuera del repositorio.
+2. Adaptar VPC, subnet, clave SSH, perfil IAM y variables de Terraform al entorno autorizado. Validar con `terraform init`, `terraform fmt -check` y `terraform validate`; revisar el plan antes de aprovisionar.
+3. Instalar Docker Compose y Node Exporter en el host Ubuntu. Copiar el proyecto, adaptar el target privado de Node Exporter en `prometheus/prometheus.yml` y revisar `docker compose config` antes de iniciar el stack.
+4. Configurar en Grafana el datasource Prometheus (`http://prometheus:9090`) y CloudWatch con el rol IAM. Importar los tres JSON asignando las fuentes de datos correspondientes.
+5. Instalar CloudWatch Agent, preparar `/opt/ady1103/logs` y adaptar las rutas del servicio systemd al directorio de instalación. Activar el servicio de forwarding y el agente con las configuraciones disponibles.
+6. Crear o adaptar el grupo de logs y el dashboard nativo, ajustando los ARN al entorno. Ejecutar el script de CloudWatch con un correo autorizado y confirmar la suscripción SNS. El script presupone que grupo y dashboard existen.
+7. Inicializar el sector 5 del simulador y comprobar targets, métricas y logs. Realizar pruebas de incidente únicamente en un laboratorio autorizado, restaurar el estado normal y verificar la alarma.
+
+Archivos principales: [Terraform](terraform/main.tf) · [Compose](docker-compose.yml) · [Prometheus](prometheus/prometheus.yml) · [CloudWatch Agent](cloudwatch/eft-contabilidad.json) · [Automatización AWS](scripts/setup-cloudwatch.ps1).
+
+**Seguridad y alcance:** el stack de laboratorio utiliza una sola EC2 y no constituye una arquitectura de alta disponibilidad. Grafana se expone mediante HTTP restringido por Security Group; se recomienda TLS, mínimo privilegio y acceso privado en producción. No publicar archivos de estado, planes, variables privadas, claves ni registros con datos sensibles.
+
+## 12 · Conclusiones
+
+La solución implementada integra telemetría de infraestructura, aplicación, negocio y costos, permitiendo visualizar un incidente crítico y notificar al equipo de soporte. La correlación de registros y métricas ayuda a reducir la ceguera operativa y facilita priorizar una respuesta según el impacto contable y económico.
+
+La propuesta financiera muestra que una inversión controlada en observabilidad puede ser proporcionalmente menor que el impacto de un incidente crítico. Para avanzar a producción, se requiere validar el cumplimiento del SLO con carga representativa, medir MTTD/MTTR, consolidar impuestos por documento, implementar trazabilidad persistente y robustecer el alertamiento y la disponibilidad de la plataforma.
+
+## 13 · Referencias
+
+- [Repositorio base del docente — ADY1103-EFT](https://github.com/Fundacion-Instituto-Profesional-Duoc-UC/ADY1103-EFT)
+- [Post-Mortem — documento del caso de estudio](Documentos%20PostMortem.pdf)
+- [Prometheus — documentación](https://prometheus.io/docs/)
+- [Grafana — documentación](https://grafana.com/docs/grafana/latest/)
+- [AWS CloudWatch — documentación](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
+- [AWS — precios de EC2](https://aws.amazon.com/ec2/pricing/on-demand/), [EBS](https://aws.amazon.com/ebs/pricing/), [VPC](https://aws.amazon.com/vpc/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) y [SNS](https://aws.amazon.com/sns/pricing/)
+- [Terraform — documentación](https://developer.hashicorp.com/terraform/docs)
 
 ---
 
-# 🧹 Limpieza del Entorno AWS
+<div align="center">
 
-> ⚠️ Importante: elimina los recursos al finalizar para evitar consumo de créditos.
+**Valentina Paz Astudillo Martínez**  
+Evaluación Final Transversal · Monitoreo y Observabilidad · Duoc UC
 
-## 1️⃣ Detener ejecución
+*De la detección técnica a la toma de decisiones de negocio.*
 
-Detén la API y el Generador de Carga utilizando CTRL + C en cada terminal donde se encuentren ejecutándose.
-
-## 2️⃣ Terminar instancia EC2
-
-- EC2 → Instance → Terminate
-
-## 3️⃣ Finalizar Learner Lab
-
-- AWS Academy → End Lab
-
-> ✅ Con esto se asegura el cierre correcto del laboratorio.
+</div>
