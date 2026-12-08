@@ -17,7 +17,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge" alt="Prometheus" />
   <img src="https://img.shields.io/badge/Grafana-F46800?style=for-the-badge" alt="Grafana" />
-  <img src="https://img.shields.io/badge/CloudWatch-B83280?style=for-the-badge" alt="CloudWatch" />
+  <img src="https://img.shields.io/badge/Amazon_CloudWatch-FF9900?style=for-the-badge" alt="CloudWatch" />
   <img src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge" alt="Ubuntu" />
 </p>
 
