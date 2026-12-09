@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # Plataforma Integral de Monitoreo y Observabilidad
@@ -25,404 +26,416 @@
 |:---:|:---:|:---:|:---:|
 | **25** | **4** | **7** | **Ejecutada** |
 
-[Arquitectura](#arquitectura) · [Dashboards](#dashboards) · [Demostración](#demostracion) · [FinOps](#finops) · [Reproducción](#reproduccion)
+[Arquitectura](#arquitectura) · [Dashboards](#dashboards) · [Demostración](#demostración) · [FinOps](#finops) · [Reproducción](#reproducción)
 
 </div>
 
 ---
 
-## Declaración de uso de inteligencia artificial
+## 01 · Visión general
 
-Durante el desarrollo de este proyecto se utilizó **ChatGPT (OpenAI)** como herramienta de apoyo técnico y documental, principalmente para orientar la resolución de problemas, comprender conceptos relacionados con observabilidad y monitoreo, analizar métricas, revisar configuraciones y mejorar la organización de la documentación.
+Plataforma integral de observabilidad orientada al monitoreo de una solución de software contable, que combina prácticas de **Site Reliability Engineering (SRE)** y **FinOps** para proporcionar visibilidad sobre la infraestructura, las operaciones transaccionales y el comportamiento económico de los recursos tecnológicos.
 
-Su utilización permitió complementar el proceso de aprendizaje y apoyar la toma de decisiones técnicas durante la implementación de la solución. Entre las principales actividades en las que se utilizó como apoyo se encuentran:
+La solución integra herramientas de monitoreo, visualización, gestión de logs, alertamiento y automatización de infraestructura sobre AWS.
 
-- **Infraestructura como código:** orientación sobre la estructura y validación de configuraciones Terraform.
-- **Monitoreo y observabilidad:** consultas sobre Prometheus, Grafana, CloudWatch y la interpretación de métricas.
-- **Automatización y alertamiento:** apoyo en la comprensión de configuraciones AWS CLI, CloudWatch Alarms y notificaciones mediante Amazon SNS.
-- **FinOps:** orientación para organizar la identificación, clasificación y etiquetado de recursos en AWS.
-- **Documentación técnica:** apoyo en la elaboración del README, organización de evidencias y presentación de los resultados del proyecto.
+### Objetivos de la plataforma
 
-Las consultas realizadas fueron utilizadas como referencia para comprender procedimientos, evaluar alternativas y resolver dificultades técnicas. Las configuraciones, ejecución de comandos, despliegue de infraestructura, pruebas de funcionamiento, simulación de incidentes y recopilación de evidencias fueron realizadas por la estudiante en el entorno de AWS Academy.
+- Supervisar el estado y rendimiento de la infraestructura.
+- Monitorear el comportamiento de las operaciones contables.
+- Centralizar métricas y registros de actividad.
+- Detectar condiciones operativas críticas mediante alarmas.
+- Visualizar indicadores económicos y anomalías de costos.
+- Organizar los recursos mediante una taxonomía de etiquetado FinOps.
 
-**La implementación, validación y resultados presentados corresponden al trabajo práctico desarrollado por la estudiante**, quien mantuvo la responsabilidad sobre las decisiones técnicas y la comprobación del funcionamiento de la solución.
+## 02 · Arquitectura de la solución
 
-## 01 · Descripción del proyecto
+La arquitectura utiliza una instancia EC2 con Ubuntu como entorno de ejecución, donde se despliegan los servicios mediante Docker Compose.
 
-Solución de observabilidad para el módulo de auditoría de facturas de una empresa ficticia de software contable. Integra monitoreo de infraestructura, rendimiento de aplicación, operaciones de negocio, registros transaccionales, alertamiento y análisis financiero en una plataforma basada en AWS y herramientas open source.
+Terraform permite gestionar la infraestructura, mientras que Prometheus, Grafana y CloudWatch proporcionan las capacidades de observabilidad.
 
-El propósito es transformar la telemetría técnica en información útil para detectar incidentes críticos, orientar la recuperación del servicio y apoyar decisiones gerenciales durante períodos sensibles, como el cierre de mes fiscal.
-
-## 02 · Incidente y objetivos
-
-El [Post-Mortem del docente](Documentos%20PostMortem.pdf) describe el colapso del servicio de validación y cuadratura de facturas durante un cierre fiscal. La ausencia de monitoreo preventivo dificultó detectar la saturación de CPU, los timeouts y los documentos parcialmente procesados, afectando la conciliación bancaria, los pagos a proveedores y el cumplimiento tributario.
-
-| Impacto del incidente original | Valor |
-|---|---:|
-| Tiempo de indisponibilidad | 95 minutos |
-| Pérdida por minuto | USD 700 |
-| Pérdida económica total | **USD 66.500** |
-| Referencia de éxito de ingesta XML | 99,95 % |
-| Saturación de CPU reportada | 100 % sostenido |
-
-### Objetivos
-
-- Detectar degradación y errores críticos mediante métricas y alertas.
-- Correlacionar infraestructura, rendimiento, operaciones contables y costos.
-- Centralizar logs estructurados para facilitar el diagnóstico de incidentes.
-- Visualizar el flujo transaccional y el impacto económico potencial.
-- Justificar la inversión en observabilidad y proponer mejoras de continuidad operativa.
-
-## 03 · SLA, SLO, SLI y umbrales
-
-El 99,95 % de éxito en la ingesta de XML es la referencia de servicio del caso. Se propone utilizarla como SLO de producción; el simulador no acredita el cumplimiento de ese objetivo. Los umbrales de demostración permiten distinguir su comportamiento normal, degradado y crítico.
-
-| Concepto | Aplicación |
-|---|---|
-| SLA | Compromiso de servicio con clientes corporativos y exposición a penalizaciones. |
-| SLO | Objetivo propuesto: al menos 99,95 % de éxito en la recepción documental en producción. |
-| SLI | Proporción de operaciones exitosas, latencia P95, tasa HTTP 5xx y volumen transaccional. |
-| Presupuesto de error | 0,05 % de operaciones fallidas respecto del objetivo de éxito. |
-
-| Indicador | Normal | Advertencia | Crítico |
-|---|---:|---:|---:|
-| Latencia P95 | < 800 ms | 800–2.999 ms | ≥ 3.000 ms |
-| Tasa HTTP 5xx | < 20 % | 20–49,99 % | ≥ 50 % |
-| Pool de conexiones simulado | < 70 % | 70–89,99 % | ≥ 90 % |
-| Kafka lag simulado | < 10 | 10–49 | ≥ 50 |
-| Éxito de negocio (laboratorio) | ≥ 65 % | 40–64,99 % | < 40 % |
-| Error crítico CloudWatch | 0 | — | ≥ 1 por 60 s |
-
-Los umbrales de latencia y errores distinguen las condiciones de falla del simulador. Los límites de saturación y cola anticipan presión sobre dependencias. El umbral de éxito del laboratorio **no reemplaza el SLO de producción**: la carga sintética incorpora errores incluso durante la operación normal. En producción se recomienda alertamiento adicional por consumo del presupuesto de error, saturación real y ausencia de telemetría.
-
-<a id="arquitectura"></a>
-## 04 · Arquitectura tecnológica
+### Mapa de arquitectura
 
 ```mermaid
 flowchart TB
-    U[Generador de carga] -->|HTTP| API[API Flask instrumentada]
-    subgraph EC2[Amazon EC2 · Ubuntu · Docker Compose]
-        U
-        API
-        NE[Node Exporter del host]
-        P[Prometheus]
-        G[Grafana]
-        F[Forwarder systemd]
-        A[CloudWatch Agent]
-        API -->|/metrics| P
-        NE -->|CPU RAM disco| P
-        P --> G
-        API -->|transactions.log| F
-        F -->|Archivo local| A
+    USER["Usuarios y generador de carga"]
+
+    subgraph AWS["AWS Academy · EC2 Ubuntu 22.04"]
+        subgraph DOCKER["Docker Compose"]
+            API["API Flask"]
+            LOAD["Load Generator"]
+            PROM["Prometheus"]
+            GRAF["Grafana"]
+        end
+
+        CW["Amazon CloudWatch"]
+        SNS["Amazon SNS"]
     end
-    subgraph AWS[Servicios administrados AWS]
-        L[CloudWatch Logs]
-        M[Metric Filters]
-        C[Metricas personalizadas]
-        D[Dashboard CloudWatch]
-        AL[Alarma SEV-1]
-        S[Amazon SNS]
-        FIN[Metricas FinOps sinteticas]
-        L --> M --> C --> AL --> S
-        L --> D
-        C --> D
-    end
-    A --> L
-    API -->|PutMetricData via IAM| FIN
-    FIN --> G
-    S --> E[Correo de soporte]
-    T[Terraform] -.-> EC2
+
+    TF["Terraform"]
+
+    USER --> LOAD
+    LOAD --> API
+    API --> PROM
+    PROM --> GRAF
+    API --> CW
+    CW --> SNS
+    TF -.-> AWS
 ```
 
-| Componente | Función |
-|---|---|
-| Terraform | Aprovisionamiento de EC2 y Security Group; configuración de almacenamiento y etiquetas. |
-| Amazon EC2 | Servidor t2.small con Ubuntu 22.04 y EBS gp3 cifrado de 20 GB. |
-| Docker Compose | Orquestación de API, generador de carga, Prometheus y Grafana. |
-| Node Exporter | Métricas reales de CPU, memoria y disco del host. |
-| Prometheus | Recolección cada 15 s y retención de métricas de 7 días. |
-| Grafana | Visualización técnica, operativa y financiera. |
-| CloudWatch Agent / Logs | Centralización de registros JSON; retención configurada de 7 días. |
-| CloudWatch / SNS | Métricas derivadas de logs, alarmas y notificaciones automáticas. |
+### Flujo de datos
 
-**Decisiones de diseño:** infraestructura compacta para laboratorio, almacenamiento persistente de Prometheus y Grafana, API accesible localmente, acceso a Grafana y SSH restringido al administrador, rol IAM con credenciales temporales e IMDSv2 obligatorio. El límite de saltos IMDS se configuró en 2 para permitir acceso desde Docker al rol de la instancia. No se incorporaron claves AWS estáticas al código.
-
-## 05 · Monitoreo y consultas PromQL
-
-Prometheus obtiene métricas desde la API Flask y Node Exporter. Se combinan métricas reales del host con indicadores simulados de aplicación, como conexiones a base de datos y lag de Kafka.
-
-**Latencia P95 — detección de degradación del servicio**
-
-```promql
-histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
-```
-
-**Tasa de errores HTTP 5xx — detección de fallos de servidor**
-
-```promql
-100 * sum(rate(http_requests_total{status_code=~"5.."}[1m]))
-/ sum(rate(http_requests_total[1m]))
-```
-
-**Utilización real de CPU — detección de saturación del host**
-
-```promql
-100 * (1 - avg(rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[1m])))
-```
-
-**Utilización real de memoria**
-
-```promql
-100 * (1 - node_memory_MemAvailable_bytes{job="node-exporter"}
-/ node_memory_MemTotal_bytes{job="node-exporter"})
-```
-
-**Éxito de operaciones contables**
-
-```promql
-100 * sum(rate(business_transactions_total{tx_type="auditoria_factura",state="success"}[1m]))
-/ sum(rate(business_transactions_total{tx_type="auditoria_factura"}[1m]))
-```
-
-Las agregaciones permiten analizar el comportamiento global del servicio. La tasa se interpreta cuando existe tráfico; la ausencia de muestras no equivale a cero errores. El P95 es una estimación obtenida desde los buckets del histograma.
-
-<a id="dashboards"></a>
-## 06 · Dashboards
-
-### 01 — Infraestructura y SRE
-
-**9 paneles · Audiencia técnica**
-
-Solicitudes por segundo, latencia P95, errores HTTP 5xx, pool de conexiones, Kafka lag, estado de salud, CPU, RAM y disco. Facilita distinguir una falla simulada de aplicación de la saturación real del host.
-
-[Descargar configuración JSON](dashboards/grafana/01%20Infraestructura%20SRE.json)
-
-### 02 — Operaciones de Negocio
-
-**8 paneles · Audiencia operativa y gerencial**
-
-Volumen transaccional, operaciones exitosas y fallidas, porcentaje de éxito, evolución de operaciones por minuto, distribución de resultados, operaciones de auditoría exitosas e importe de IVA observado.
-
-[Descargar configuración JSON](dashboards/grafana/02%20Negocio%20Contabilidad.json)
-
-**Alcance:** el contador de operaciones no equivale necesariamente a facturas únicas; `TaxAmount` es un gauge del último importe exitoso observado, no la suma de IVA en tránsito. El simulador registra identificadores de transacción y folio, pero no demuestra por sí solo trazabilidad completa de un mismo documento a través de todas las etapas. Para producción se propone un identificador persistente, deduplicación y consolidación por estado documental.
-
-### 03 — FinOps y pérdidas económicas
-
-**8 paneles · Audiencia gerencial**
-
-Costos sintéticos totales, por servicio, región y ambiente; distribución y evolución de costos, anomalías en CloudWatch Development y estimación de pérdidas asociadas al estado crítico del sistema.
-
-[Descargar configuración JSON](dashboards/grafana/03%20Finops%20Contabilidad.json)
-
-### 04 — CloudWatch Observabilidad
-
-Dashboard nativo que centraliza errores HTTP 5xx, errores críticos SEV-1, estado de alarma, registros recientes de fallas y evolución de latencia.
-
-[Descargar configuración JSON](dashboards/cloudwatch/cloudwatch-dashboard.json)
-
-## 07 · Logs, trazabilidad y alertamiento
-
-La API genera logs estructurados con identificadores, endpoint, estado HTTP, latencia y datos de negocio. Un servicio systemd transfiere nuevos registros a un archivo del host; CloudWatch Agent los envía al grupo `/eft/contabilidad/transactions`.
-
-```mermaid
-flowchart LR
-    A[Log JSON] --> B[Forwarder y Agent]
-    B --> C[CloudWatch Logs]
-    C --> D[Metric Filter SEV-1]
-    D --> E[CriticalTransactionErrors]
-    E --> F[Alarma ALARM]
-    F --> G[Amazon SNS]
-    G --> H[Correo de soporte]
-```
-
-| Configuración | Valor |
-|---|---|
-| Namespace | `EFT/Contabilidad` |
-| Métrica general | `HTTP5xxErrors` |
-| Métrica crítica | `CriticalTransactionErrors` |
-| Condición crítica | HTTP 500–599 y latencia ≥ 3.000 ms |
-| Estadística | Sum |
-| Período de evaluación | 60 segundos |
-| Umbral de alarma | ≥ 1 evento crítico |
-| Alarma | `EFT-Contabilidad-SEV1` |
-| Tema SNS | `EFT-Contabilidad-Alertas` |
-
-Filtro de error crítico:
-
-```text
-{ $.latency_ms >= 3000 && $.status_code >= 500 && $.status_code < 600 }
-```
-
-La simulación activó la alarma y generó una notificación automática por correo. La recuperación fue manual mediante el simulador; la alarma está configurada para notificar el estado ALARM, no para enviar correos de recuperación. El monitoreo facilita la intervención del equipo, pero no evita ni repara automáticamente el incidente.
-
-El forwarder transmite registros nuevos sin garantizar recuperación de logs históricos o perdidos durante una interrupción. Para producción se recomienda rotación local, transporte durable y alarma por ausencia de datos.
-
-<a id="demostracion"></a>
-## 08 · Demostración del incidente SEV-1
-
-| Evidencia audiovisual | Descripción | Acceso |
+| Etapa | Servicio | Responsabilidad |
 |---|---|---|
-| Activación | Transición desde condiciones normales a estado crítico. | [Ver video 01](evidencias/01%20Activacion%20Incidente.mp4) |
-| Recuperación | Transición desde estado crítico a recuperación operativa. | [Ver video 02](evidencias/02%20Recuperacion%20Incidente.mp4) |
+| 01 | Load Generator | Simulación de actividad transaccional |
+| 02 | Flask API | Procesamiento y exposición de métricas |
+| 03 | Prometheus | Recolección de métricas |
+| 04 | Grafana | Visualización de indicadores |
+| 05 | CloudWatch | Centralización de logs y evaluación de alarmas |
+| 06 | SNS | Distribución de notificaciones |
 
-Los videos fueron publicados mediante Git LFS para conservar su calidad. GitHub puede requerir descargarlos para reproducirlos. Se recomienda descargarlos antes de la defensa, que se realizará sin consola AWS en vivo.
+## 03 · Componentes tecnológicos
+
+| Tecnología | Aplicación |
+|---|---|
+| AWS EC2 | Infraestructura de ejecución |
+| Terraform | Infraestructura como código |
+| Ubuntu 22.04 | Sistema operativo |
+| Docker Compose | Administración de contenedores |
+| Python / Flask | Aplicación transaccional |
+| Prometheus | Monitoreo de métricas |
+| Grafana | Dashboards de observabilidad |
+| Amazon CloudWatch | Logs y alarmas |
+| Amazon SNS | Notificaciones |
+
+### Integración tecnológica
+
+La plataforma combina tres áreas principales:
+
+- **Infraestructura:** aprovisionamiento y administración mediante AWS y Terraform.
+- **Observabilidad:** recopilación, análisis y visualización de métricas y registros.
+- **Gestión operativa y financiera:** alertamiento, clasificación de recursos y estimación de costos.
+
+## 04 · Dashboards de observabilidad
+
+La plataforma dispone de cuatro dashboards: tres desarrollados en Grafana y uno en Amazon CloudWatch.
+
+| Dashboard | Área | Enfoque |
+|---|---|---|
+| 01 · Infraestructura SRE | Infraestructura | Estado del sistema, rendimiento y recursos |
+| 02 · Negocio Contabilidad | Operaciones | Comportamiento de las transacciones |
+| 03 · FinOps Contabilidad | Finanzas | Costos, distribución y anomalías |
+| 04 · CloudWatch | Operaciones | Monitoreo y seguimiento de eventos |
+
+### Archivos exportados
+
+- `dashboards/grafana/01 Infraestructura SRE.json`
+- `dashboards/grafana/02 Negocio Contabilidad.json`
+- `dashboards/grafana/03 Finops Contabilidad.json`
+- `dashboards/cloudwatch/cloudwatch-dashboard.json`
+
+Los archivos JSON permiten conservar y reutilizar las configuraciones de los dashboards.
+
+## 05 · Observabilidad y gestión de incidentes
+
+La solución incorpora monitoreo de métricas y registros, junto con un mecanismo de alertamiento para identificar condiciones operativas críticas.
+
+### Flujo de alertamiento
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Operacion
-    Operacion --> Critico: Activacion del simulador
-    Critico --> Alerta: Evento critico detectado
-    Alerta --> Recuperacion: Desactivacion manual
-    Recuperacion --> Operacion: Retorno a condiciones habituales
+flowchart TD
+    A["Actividad de la aplicación"] --> B["Métricas y registros"]
+    B --> C["CloudWatch"]
+    C --> D{"Evaluación de umbral"}
+    D -->|Condición crítica| E["Alarma SEV-1"]
+    D -->|Sin condición crítica| F["Estado NORMAL"]
+    E --> G["Amazon SNS"]
+    G --> H["Notificación"]
+    H --> I["Validación y recuperación"]
+    I --> F
 ```
 
-En la prueba se observaron cambios de latencia, errores y estado de salud, afectación de operaciones de negocio y acumulación de pérdidas estimadas. No se afirma que la simulación reproduzca la saturación de CPU real del Post-Mortem ni que se haya medido una reducción específica de MTTD o MTTR.
+### Configuración de alertamiento
 
-<!-- Incorporar aquí capturas reales revisadas: targets UP, dashboards, log JSON, filtros, métrica, alarma ALARM, correo SNS y recuperación. No publicar credenciales ni datos personales. -->
-
-<a id="finops"></a>
-## 09 · Estrategia FinOps
-
-Se aplicó una taxonomía común a los siete recursos del proyecto: EC2, Security Group, EBS, SNS, alarma, grupo de logs y dashboard CloudWatch.
-
-| Etiqueta | Valor |
+| Elemento | Identificación |
 |---|---|
-| `Project` | ADY1103-EFT |
-| `Environment` | Lab |
-| `Purpose` | Observability |
-| `Department` | Contabilidad |
-| `CostCenter` | Sector5 |
-| `ManagedBy` | Terraform / AWS-CLI |
+| Alarma | EFT-Contabilidad-SEV1 |
+| Tema SNS | EFT-Contabilidad-Alertas |
+| Grupo de logs | /eft/contabilidad/transactions |
+| Servicio de monitoreo | Amazon CloudWatch |
 
-El etiquetado facilita inventario y atribución financiera. La activación de etiquetas de asignación de costos en Billing no fue verificada.
+### Prueba de incidente SEV-1
 
-La fuente FinOps de Grafana utiliza métricas **sintéticas** del simulador (`EFT/FinOpsLab/Billing`, `HourlyEstimatedCharge`) desglosadas por servicio, región y ambiente. No representa la facturación real de AWS ni permite afirmar que se desplegaron RDS o Lambda en esta arquitectura.
+Se realizaron pruebas de transición entre estados operativos para comprobar el comportamiento del mecanismo de alertamiento y recuperación.
 
-### Costos del entorno
+| Escenario | Estado observado |
+|---|---|
+| Operación normal | NORMAL |
+| Simulación de condición crítica | ALARM |
+| Recuperación del servicio | NORMAL |
 
-La consulta de Cost Explorer mediante AWS CLI para el período 1–7 de diciembre de 2026 (fin exclusivo: 8 de diciembre) devolvió valores prácticamente nulos y provisionales (`Estimated: True`). Por lo tanto, se propone un modelo comercial mensual independiente de créditos educativos.
-
-| Componente | Supuesto mensual | USD estimados |
-|---|---|---:|
-| EC2 t2.small | 730 horas × 0,023 | 16,79 |
-| EBS gp3 | 20 GB × 0,08 | 1,60 |
-| IPv4 pública | 730 horas × 0,005 | 3,65 |
-| Métricas personalizadas | 14 series × 0,30 | 4,20 |
-| Ingesta de logs | 5 GB × 0,50 | 2,50 |
-| Alarma estándar | 1 | 0,10 |
-| Dashboard CloudWatch | 1 | 3,00 |
-| Consultas GetMetricData | 100.000 métricas solicitadas | 1,00 |
-| SNS | Reserva de planificación | 0,01 |
-| Licencias open source | Prometheus, Grafana y Node Exporter | 0,00 |
-| **Subtotal ilustrativo** | | **32,85** |
-| **Presupuesto mensual propuesto** | Incluye margen para otros cargos | **40,00** |
-
-Modelo referencial para us-east-1, no cotización ni factura. Los volúmenes de logs, consultas y notificaciones son supuestos; las tarifas deben contrastarse con las páginas oficiales antes de una contratación. No incluye un cálculo exhaustivo de almacenamiento de logs, Logs Insights, transferencia ni otros cargos variables. El presupuesto de USD 40 no es un límite de facturación ni un AWS Budget creado.
-
-### Relación costo-beneficio
-
-| Concepto | Valor |
-|---|---:|
-| Pérdida histórica del incidente | USD 66.500 |
-| Presupuesto mensual propuesto | USD 40 |
-| Presupuesto anual | USD 480 |
-| Tiempo de pérdida equivalente al presupuesto anual | 41,14 segundos |
+### Ciclo de gestión de incidentes
 
 ```mermaid
 flowchart LR
-    A[Incidente original: 95 min] --> B[Perdida USD 66.500]
-    C[Escenario propuesto: 5 min] --> D[Perdida USD 3.500]
-    B --> E[Perdida potencial evitada: USD 63.000]
-    D --> E
+    A["Monitoreo"] --> B["Detección"]
+    B --> C["Alerta SEV-1"]
+    C --> D["Intervención"]
+    D --> E["Recuperación"]
+    E --> F["Validación"]
+    F --> A
 ```
 
-Si un incidente equivalente se resolviera en 5 minutos en vez de 95, el impacto potencial se reduciría en USD 63.000 (94,74 %). Descontando USD 480 de presupuesto anual, el beneficio hipotético sería USD 62.520. Este escenario supone un incidente equivalente al año, pérdida lineal y capacidad efectiva de respuesta; no es una reducción observada en la prueba.
+## 06 · FinOps y gobierno de recursos
 
-El panel de pérdidas utiliza un cálculo aproximado sobre muestras del estado crítico:
+La solución incorpora una estrategia de identificación y clasificación de recursos mediante etiquetas, facilitando su organización y seguimiento.
 
-```promql
-175 * sum_over_time(api_system_state{api_system_state="down"}[1h])
-```
+### Taxonomía implementada
 
-Cada muestra de 15 segundos equivale a USD 175 según la tasa del Post-Mortem. La ventana móvil de una hora puede incluir incidentes anteriores y no contabiliza muestras ausentes. No corresponde a una pérdida financiera real.
+| Etiqueta | Valor | Propósito |
+|---|---|---|
+| Project | ADY1103-EFT | Identificación del proyecto |
+| Department | Contabilidad | Área responsable |
+| CostCenter | Sector5 | Clasificación del centro de costo |
+| Environment | Lab | Identificación del ambiente |
+| Purpose | Observability | Finalidad del recurso |
+| ManagedBy | Terraform / AWS-CLI | Administración del recurso |
 
-**Optimización propuesta:** retención acotada, revisión de consultas y cardinalidad, ajuste de frecuencia de actualización, control de anomalías, presupuestos de AWS y atribución por centro de costos. Las alertas de presupuesto son una recomendación futura, no un recurso cuya implementación se haya demostrado.
+### Recursos identificados
 
-## 10 · Estructura del repositorio
+| Recurso | Servicio AWS | Administración |
+|---|---|---|
+| Instancia de monitoreo | EC2 | Terraform |
+| Grupo de seguridad | EC2 | Terraform |
+| Volumen | EBS | Terraform |
+| Tema de alertamiento | SNS | AWS CLI |
+| Grupo de registros | CloudWatch Logs | AWS CLI |
+| Alarma operativa | CloudWatch | AWS CLI |
+| Dashboard financiero/operativo | CloudWatch | AWS CLI |
+
+### Consulta de costos
+
+Se utiliza AWS Cost Explorer API mediante AWS CLI para consultar información de costos agrupada por servicio.
+
+La disponibilidad de los datos depende de los permisos del entorno y de la actualización de la información de facturación.
+
+### Estimación de costos AWS
+
+Como complemento de la estrategia FinOps, se realizó una estimación económica mediante **AWS Pricing Calculator**, considerando los principales servicios utilizados en la infraestructura de monitoreo y observabilidad.
+
+La estimación permite proyectar el costo operativo de la solución y visualizar la participación de cada servicio en el presupuesto tecnológico.
+
+**Parámetros considerados:**
+
+- Región: US East (N. Virginia).
+- Periodo de evaluación: 12 meses.
+- Infraestructura: instancia EC2 Linux t2.small.
+- Monitoreo: Amazon CloudWatch.
+- Alertamiento: Amazon SNS.
+- Conectividad: dirección IPv4 pública.
+
+#### Resumen de costos estimados
+
+| Servicio AWS | Descripción | Costo mensual |
+|---|---|---:|
+| Amazon EC2 | Servidor de observabilidad | USD 18.39 |
+| Amazon CloudWatch | Monitoreo, métricas y registros | USD 1.10 |
+| Amazon SNS | Alertas operativas SEV-1 | USD 0.00 |
+| Amazon VPC | Dirección IPv4 pública | USD 3.65 |
+| **Total estimado** | | **USD 23.14** |
+
+#### Proyección económica
+
+| Indicador | Valor |
+|---|---:|
+| Costo inicial | USD 0.00 |
+| Costo mensual estimado | USD 23.14 |
+| Proyección anual (12 meses) | USD 277.68 |
+
+#### Evidencia de AWS Pricing Calculator
+
+La siguiente captura presenta el resumen consolidado de los servicios considerados en la estimación.
+
+<p align="center">
+  <img src="evidencias/costos/Costos.png" alt="Estimación de costos de infraestructura en AWS" width="100%">
+</p>
+
+<p align="center">
+  <em>Figura: Resumen de estimación económica mediante AWS Pricing Calculator.</em>
+</p>
+
+**Documento de respaldo:** [Consultar estimación detallada de costos AWS (PDF)](evidencias/costos/Estimacion-Costos-AWS.pdf).
+
+> **Consideración:** Los valores corresponden a una estimación referencial basada en los parámetros ingresados en AWS Pricing Calculator. No representan una factura ni necesariamente el costo real de operación. El consumo efectivo dependerá de la utilización de los recursos, las condiciones de facturación y los servicios efectivamente activos.
+
+## 07 · Evidencias y demostraciones
+
+El repositorio incluye material audiovisual y documentación visual que permiten revisar la implementación y el comportamiento de la solución.
+
+### Evidencias documentales
+
+📄 **[Anexo de evidencias técnicas](evidencias/Evidencias-EFT-Valentina-Astudillo.pdf)**
+
+Documento consolidado con capturas y registros visuales del desarrollo y validación del proyecto.
+
+### Demostraciones audiovisuales
+
+| Evidencia | Descripción |
+|---|---|
+| [01 · Activación del incidente](evidencias/01%20Activacion%20Incidente.mp4) | Transición desde estado normal a estado crítico |
+| [02 · Recuperación del incidente](evidencias/02%20Recuperacion%20Incidente.mp4) | Retorno desde estado crítico a estado normal |
+
+Los videos se encuentran almacenados mediante Git LFS.
+
+### Evidencias FinOps
+
+| Archivo | Descripción |
+|---|---|
+| [Costos.png](evidencias/costos/Costos.png) | Captura del resumen de AWS Pricing Calculator |
+| [Estimacion-Costos-AWS.pdf](evidencias/costos/Estimacion-Costos-AWS.pdf) | Documento PDF de la estimación económica |
+
+## 08 · Estructura del repositorio
 
 ```text
 ADY1103-EFT-Contabilidad/
+│
 ├── cloudwatch/
 │   ├── eft-contabilidad.json
 │   └── eft-transaction-logs.service
+│
 ├── dashboards/
 │   ├── cloudwatch/
+│   │   └── cloudwatch-dashboard.json
 │   └── grafana/
+│       ├── 01 Infraestructura SRE.json
+│       ├── 02 Negocio Contabilidad.json
+│       └── 03 Finops Contabilidad.json
+│
 ├── docker/
 │   └── Dockerfile
+│
 ├── evidencias/
 │   ├── 01 Activacion Incidente.mp4
-│   └── 02 Recuperacion Incidente.mp4
+│   ├── 02 Recuperacion Incidente.mp4
+│   ├── Evidencias-EFT-Valentina-Astudillo.pdf
+│   └── costos/
+│       ├── Costos.png
+│       └── Estimacion-Costos-AWS.pdf
+│
 ├── prometheus/
 │   └── prometheus.yml
+│
 ├── scripts/
 │   └── setup-cloudwatch.ps1
+│
 ├── terraform/
 │   ├── main.tf
 │   ├── outputs.tf
 │   ├── variables.tf
 │   └── .terraform.lock.hcl
-├── .gitattributes
-├── .gitignore
+│
 ├── app.py
 ├── docker-compose.yml
 ├── load_generator.py
 ├── requirements.txt
 ├── Documentos PostMortem.pdf
+├── .gitignore
 └── README.md
 ```
 
-<a id="reproduccion"></a>
-## 11 · Reproducción de la solución
+## 09 · Reproducción del entorno
 
-Configuraciones de referencia para un entorno autorizado AWS Academy. La copia local fue adaptada a las rutas del repositorio y no se verificó un redespliegue integral desde cero.
+### Requisitos
 
-1. Clonar el repositorio con Git y Git LFS. Configurar credenciales temporales de AWS fuera del repositorio.
-2. Adaptar VPC, subnet, clave SSH, perfil IAM y variables de Terraform al entorno autorizado. Validar con `terraform init`, `terraform fmt -check` y `terraform validate`; revisar el plan antes de aprovisionar.
-3. Instalar Docker Compose y Node Exporter en el host Ubuntu. Copiar el proyecto, adaptar el target privado de Node Exporter en `prometheus/prometheus.yml` y revisar `docker compose config` antes de iniciar el stack.
-4. Configurar en Grafana el datasource Prometheus (`http://prometheus:9090`) y CloudWatch con el rol IAM. Importar los tres JSON asignando las fuentes de datos correspondientes.
-5. Instalar CloudWatch Agent, preparar `/opt/ady1103/logs` y adaptar las rutas del servicio systemd al directorio de instalación. Activar el servicio de forwarding y el agente con las configuraciones disponibles.
-6. Crear o adaptar el grupo de logs y el dashboard nativo, ajustando los ARN al entorno. Ejecutar el script de CloudWatch con un correo autorizado y confirmar la suscripción SNS. El script presupone que grupo y dashboard existen.
-7. Inicializar el sector 5 del simulador y comprobar targets, métricas y logs. Realizar pruebas de incidente únicamente en un laboratorio autorizado, restaurar el estado normal y verificar la alarma.
+- Cuenta y acceso al laboratorio AWS Academy.
+- AWS CLI configurado.
+- Terraform 1.5 o superior.
+- Acceso a una instancia Ubuntu.
+- Docker y Docker Compose.
+- Git y Git LFS.
 
-Archivos principales: [Terraform](terraform/main.tf) · [Compose](docker-compose.yml) · [Prometheus](prometheus/prometheus.yml) · [CloudWatch Agent](cloudwatch/eft-contabilidad.json) · [Automatización AWS](scripts/setup-cloudwatch.ps1).
+### Infraestructura
 
-**Seguridad y alcance:** el stack de laboratorio utiliza una sola EC2 y no constituye una arquitectura de alta disponibilidad. Grafana se expone mediante HTTP restringido por Security Group; se recomienda TLS, mínimo privilegio y acceso privado en producción. No publicar archivos de estado, planes, variables privadas, claves ni registros con datos sensibles.
+Desde la carpeta `terraform`:
 
-## 12 · Conclusiones
+```powershell
+terraform init
+terraform validate
+terraform plan
+terraform apply
+```
 
-La solución implementada integra telemetría de infraestructura, aplicación, negocio y costos, permitiendo visualizar un incidente crítico y notificar al equipo de soporte. La correlación de registros y métricas ayuda a reducir la ceguera operativa y facilita priorizar una respuesta según el impacto contable y económico.
+Las variables de configuración deben definirse en el entorno local antes de ejecutar el despliegue.
 
-La propuesta financiera muestra que una inversión controlada en observabilidad puede ser proporcionalmente menor que el impacto de un incidente crítico. Para avanzar a producción, se requiere validar el cumplimiento del SLO con carga representativa, medir MTTD/MTTR, consolidar impuestos por documento, implementar trazabilidad persistente y robustecer el alertamiento y la disponibilidad de la plataforma.
+### Servicios de monitoreo
 
-## 13 · Referencias
+Desde el directorio que contiene `docker-compose.yml`:
 
-- [Repositorio base del docente — ADY1103-EFT](https://github.com/Fundacion-Instituto-Profesional-Duoc-UC/ADY1103-EFT)
-- [Post-Mortem — documento del caso de estudio](Documentos%20PostMortem.pdf)
-- [Prometheus — documentación](https://prometheus.io/docs/)
-- [Grafana — documentación](https://grafana.com/docs/grafana/latest/)
-- [AWS CloudWatch — documentación](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
-- [AWS — precios de EC2](https://aws.amazon.com/ec2/pricing/on-demand/), [EBS](https://aws.amazon.com/ebs/pricing/), [VPC](https://aws.amazon.com/vpc/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) y [SNS](https://aws.amazon.com/sns/pricing/)
-- [Terraform — documentación](https://developer.hashicorp.com/terraform/docs)
+```bash
+docker compose up -d --build
+```
+
+Verificar el estado de los contenedores:
+
+```bash
+docker compose ps
+```
+
+### Revisión de logs
+
+```bash
+docker compose logs -f
+```
+
+La configuración de CloudWatch se encuentra en la carpeta `cloudwatch/` y el procedimiento de configuración está documentado en `scripts/`.
+
+**Nota:** La reproducción depende de disponer de los permisos, credenciales, recursos y configuraciones requeridos en AWS Academy.
+
+## 10 · Alcance de la solución
+
+La plataforma integra capacidades de infraestructura, monitoreo, observabilidad y gestión económica en un entorno centralizado.
+
+Sus principales capacidades son:
+
+- Monitoreo de infraestructura y aplicaciones.
+- Visualización de indicadores operativos y de negocio.
+- Centralización de registros transaccionales.
+- Detección de condiciones críticas.
+- Gestión de alertas y recuperación operativa.
+- Clasificación de recursos mediante etiquetas FinOps.
+- Estimación y proyección de costos de infraestructura.
+- Exportación y reutilización de dashboards.
+- Conservación de evidencias técnicas y audiovisuales.
+
+### Resultados del proyecto
+
+La implementación permite integrar las prácticas SRE y FinOps en una misma solución, relacionando la disponibilidad de los servicios, la supervisión de las operaciones y el control económico de la infraestructura.
+
+De esta manera, el proyecto proporciona una visión integral del funcionamiento y la administración de una plataforma tecnológica orientada al ámbito contable.
+
+## 11 · Declaración de uso de inteligencia artificial
+
+Durante el desarrollo de este proyecto se utilizó **ChatGPT (OpenAI)** como herramienta de apoyo técnico y documental para orientar la resolución de problemas, comprender conceptos de observabilidad, analizar métricas, revisar configuraciones y organizar la documentación.
+
+Su utilización permitió complementar el proceso de aprendizaje en las siguientes actividades:
+
+- Infraestructura como código: orientación sobre Terraform.
+- Monitoreo: consultas sobre Prometheus, Grafana y CloudWatch.
+- Automatización: apoyo en configuraciones AWS CLI, alarmas y SNS.
+- FinOps: organización de la taxonomía y clasificación de recursos.
+- Documentación: apoyo en la estructuración y presentación del repositorio.
+
+Las consultas fueron utilizadas como referencia para comprender procedimientos y evaluar alternativas. La ejecución de comandos, implementación, pruebas de funcionamiento, simulación de incidentes y recopilación de evidencias fueron realizadas por la estudiante en AWS Academy.
+
+**La implementación, validación y resultados presentados corresponden al trabajo práctico desarrollado por la estudiante**, quien mantuvo la responsabilidad sobre las decisiones técnicas y la comprobación del funcionamiento de la solución.
 
 ---
 
 <div align="center">
 
-**Valentina Paz Astudillo Martínez**  
-Evaluación Final Transversal · Monitoreo y Observabilidad · Duoc UC
+**ADY1103 · Evaluación Final Transversal**
 
-*De la detección técnica a la toma de decisiones de negocio.*
+SRE · Observabilidad · FinOps · Contabilidad y Finanzas
+
+**Diciembre 2026**
 
 </div>
