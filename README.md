@@ -33,9 +33,19 @@
 
 ## Declaración de uso de inteligencia artificial
 
-Se utilizó ChatGPT (OpenAI) como herramienta de apoyo para orientar la implementación, resolver problemas de configuración, interpretar métricas, revisar la pauta y redactar y organizar la documentación técnica. La ejecución de comandos, configuración de los servicios, simulación y recopilación de evidencias se realizaron por la estudiante en AWS Academy.
+Durante el desarrollo de este proyecto se utilizó **ChatGPT (OpenAI)** como herramienta de apoyo técnico y documental, principalmente para orientar la resolución de problemas, comprender conceptos relacionados con observabilidad y monitoreo, analizar métricas, revisar configuraciones y mejorar la organización de la documentación.
 
-Ejemplos de prompts utilizados: «DAME EL MAIN PARA OPIAR Y PEGAR», «PUEDE SER UNA TABLA MAS ORDENADA DAME UN COMANDO», «exportemos los dash como se hace ?» y «igual hay que hacer un readme para que se vea bonito». Se utilizaron además consultas sobre Prometheus, Grafana, CloudWatch, SNS, Terraform y FinOps durante el desarrollo.
+Su utilización permitió complementar el proceso de aprendizaje y apoyar la toma de decisiones técnicas durante la implementación de la solución. Entre las principales actividades en las que se utilizó como apoyo se encuentran:
+
+- **Infraestructura como código:** orientación sobre la estructura y validación de configuraciones Terraform.
+- **Monitoreo y observabilidad:** consultas sobre Prometheus, Grafana, CloudWatch y la interpretación de métricas.
+- **Automatización y alertamiento:** apoyo en la comprensión de configuraciones AWS CLI, CloudWatch Alarms y notificaciones mediante Amazon SNS.
+- **FinOps:** orientación para organizar la identificación, clasificación y etiquetado de recursos en AWS.
+- **Documentación técnica:** apoyo en la elaboración del README, organización de evidencias y presentación de los resultados del proyecto.
+
+Las consultas realizadas fueron utilizadas como referencia para comprender procedimientos, evaluar alternativas y resolver dificultades técnicas. Las configuraciones, ejecución de comandos, despliegue de infraestructura, pruebas de funcionamiento, simulación de incidentes y recopilación de evidencias fueron realizadas por la estudiante en el entorno de AWS Academy.
+
+**La implementación, validación y resultados presentados corresponden al trabajo práctico desarrollado por la estudiante**, quien mantuvo la responsabilidad sobre las decisiones técnicas y la comprobación del funcionamiento de la solución.
 
 ## 01 · Descripción del proyecto
 
